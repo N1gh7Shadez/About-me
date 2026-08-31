@@ -8,6 +8,7 @@ class DiscordDashboard {
             { name: 'Youtube', url: 'https://www.youtube.com/@n1ghtshadez?sub_confirmation=1', img: "../../assets/images/Youtube.png" },
             { name: 'Twitch', url: 'https://www.twitch.tv/n1gh7shadez', img: "../../assets/images/Twitch.png" },
             { name: 'Spotify', url: 'https://open.spotify.com/user/ibpz1xtf2pj9a7anrvnft1ygl', img: "../../assets/images/Spotify.png" },
+            { name: 'EasyDonate', url: 'https://ezdn.app/n1gh7shadez', img: "../../assets/images/EasyDonate.png" },
             { name: 'Riot', url: 'N1gh7Shadez#17250', img: "../../assets/images/Riot.png" },
             { name: 'Roblox', url: 'https://www.roblox.com/users/1207490727/profile', img: "../../assets/images/Roblox.png" },
             // { name: 'RoV', url: 'N1gh7Shadez', img: "../../assets/images/RoV.png" },
