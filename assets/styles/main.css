@@ -1615,7 +1615,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .visit-fab {
-    display: none;
+    display: inline-flex;
     position: fixed;
     right: max(10px, env(safe-area-inset-right));
     bottom: max(10px, env(safe-area-inset-bottom));
@@ -1635,4 +1635,10 @@ input[type="range"]::-moz-range-thumb {
 .visit-fab i {
     color: var(--accent);
     font-size: 0.72rem;
+}
+
+@media (min-width: 621px) {
+    .visit-fab {
+        display: none;
+    }
 }
