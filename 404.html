@@ -3,55 +3,143 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@N1gh7Shadez | 404</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700;900&family=Orbitron:wght@400;700;900&display=swap"
-        rel="stylesheet">
-    <meta name="title" content="@N1gh7Shadez | 404">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#080b14">
+    <meta name="robots" content="noindex">
+    <title>@N1gh7Shadez | Track not found</title>
     <meta name="description" content="Oops! Page not found.">
-    <link rel="icon" type="image/png" href="https://n1gh7shadez.aitji.xyz/assets/images/N1s.jpg">
+    <link rel="icon" type="image/jpeg" href="/assets/images/N1s.jpg">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://n1gh7shadez.aitji.xyz">
     <meta property="og:title" content="@N1gh7Shadez | 404">
     <meta property="og:description" content="Oops! Page not found.">
     <meta property="og:image" content="https://n1gh7shadez.aitji.xyz/assets/images/N1s.jpg">
-    <link rel="stylesheet" href="https://n1gh7shadez.aitji.xyz/assets/styles/client.css">
-    <style>*{overflow: hidden}</style>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-97G69K0ZLC"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-97G69K0ZLC');
-    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&family=Orbitron:wght@900&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/styles/main.css">
+    <link rel="stylesheet" href="/assets/styles/404.css">
 </head>
 
-<body>
-    <video class="video-background" autoplay muted loop>
-        <source src="https://n1gh7shadez.aitji.xyz/assets/videos/wpp-mobile.mp4" type="video/mp4">
-    </video>
-    <div class="overlay"></div>
-
-    <div class="container" style="text-align:center; margin-top: 15vh;">
-        <h1 style="font-size:5rem; color:#ff6b9d;">404</h1>
-        <p style="color:#b3b8c4; font-size:1.2rem; margin:10px 0 30px;">
-            Oops! Page not found.
-        </p>
-        <a href="https://n1gh7shadez.aitji.xyz" class="rpc-button" style="padding:12px 25px; font-size:1rem;">
-            Go Home
-        </a>
+<body class="lost">
+    <div class="bg-overlay" aria-hidden="true"></div>
+    <div class="lost-bg" aria-hidden="true">
+        <div class="lost-ghost" id="ghost">404</div>
     </div>
 
-    <script>
-        const video = document.querySelector('.video-background')
-        video.addEventListener('loadeddata', () => video.classList.add('loaded'))
-    </script>
-    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
-        data-cf-beacon='{"token": "055326b106614f0bbe1fe8790214bdb3"}'></script>
+    <main class="lost-wrap" id="main">
+        <header class="card hero" data-tilt="" style="--ry: 0deg; --rx: 0deg;">
+            <div class="hero-body">
+                <h1>404 Page not found</h1>
+                <p class="tagline">This page doesn't seem to exist.<br>Or does it?</p>
+            </div>
+        </header>
+
+        <section class="card lost-card" id="card" aria-label="Missing track">
+            <div class="lost-top">
+                <div class="lost-cover" id="lost-cover" aria-hidden="true"><span>?</span></div>
+                <div class="lost-track">
+                    <p class="lost-label">
+                        <span class="lost-eq" id="eq" aria-hidden="true">
+                            <i></i><i></i><i></i>
+                        </span>Track not found
+                    </p>
+                    <h1 class="lost-title" id="path" title="">/unknown</h1>
+                    <p class="lost-artist"><a href="https://aitji.xyz" target="_blank">aitji</a> /random</p>
+                </div>
+            </div>
+
+            <canvas class="lost-wave" id="wave" aria-hidden="true"></canvas>
+            <div class="lost-times">
+                <span id="tNow">0:00</span>
+                <span class="lost-parts" id="parts" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span id="tEnd">--:--</span>
+            </div>
+
+            <div class="lost-controls">
+                <button class="icon-btn" id="back" type="button" aria-label="Go back">
+                    <i class="fa-solid fa-backward-step"></i>
+                </button>
+                <button class="lost-play" id="play" type="button" aria-label="Try to play">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+                <a class="icon-btn" href="/" aria-label="Home"><i class="fa-solid fa-house"></i></a>
+            </div>
+
+            <div class="volume lost-volume">
+                <button class="icon-btn" id="volumeButton" type="button" aria-label="Mute music">
+                    <i class="fa-solid fa-volume-high" id="volumeIcon"></i>
+                </button>
+                <input id="volumeSlider" type="range" min="0" max="100" step="1" value="10" aria-label="Volume">
+                <output id="volumeValue" for="volumeSlider">10%</output>
+            </div>
+        </section>
+
+
+        <nav class="socials lost-socials" aria-label="Social links" id="socials">
+            <a class="social" href="https://discord.com/users/658664592209215493" target="_blank"
+                rel="noopener noreferrer" data-name="Discord" style="--i:0">
+                <img src="/assets/images/Discord.png" alt="" width="44" height="44"><span>Discord</span>
+            </a>
+            <a class="social" href="https://www.facebook.com/N1gh7Shadez" target="_blank" rel="noopener noreferrer"
+                data-name="Facebook" style="--i:1">
+                <img src="/assets/images/Facebook.png" alt="" width="44" height="44"><span>Facebook</span>
+            </a>
+            <a class="social" href="https://www.instagram.com/n1gh7shadez?igsh=MTFnNzZjbWc2dm5zMA==" target="_blank"
+                rel="noopener noreferrer" data-name="Instagram" style="--i:2">
+                <img src="/assets/images/Instagram.png" alt="" width="44" height="44"><span>Instagram</span>
+            </a>
+            <a class="social" href="https://www.youtube.com/@n1ghtshadez?sub_confirmation=1" target="_blank"
+                rel="noopener noreferrer" data-name="YouTube" style="--i:3">
+                <img src="/assets/images/Youtube.png" alt="" width="44" height="44"><span>YouTube</span>
+            </a>
+            <a class="social" href="https://www.twitch.tv/n1gh7shadez" target="_blank" rel="noopener noreferrer"
+                data-name="Twitch" style="--i:4">
+                <img src="/assets/images/Twitch.png" alt="" width="44" height="44"><span>Twitch</span>
+            </a>
+            <a class="social" href="https://open.spotify.com/user/ibpz1xtf2pj9a7anrvnft1ygl" target="_blank"
+                rel="noopener noreferrer" data-name="Spotify" style="--i:5">
+                <img src="/assets/images/Spotify.png" alt="" width="44" height="44"><span>Spotify</span>
+            </a>
+            <a class="social" href="https://ezdn.app/n1gh7shadez" target="_blank" rel="noopener noreferrer"
+                data-name="EasyDonate" style="--i:6">
+                <img src="/assets/images/EasyDonate.png" alt="" width="44" height="44"><span>Donate</span>
+            </a>
+            <a class="social" href="https://www.roblox.com/users/1207490727/profile" target="_blank"
+                rel="noopener noreferrer" data-name="Roblox" style="--i:7">
+                <img src="/assets/images/Roblox.png" alt="" width="44" height="44"><span>Roblox</span>
+            </a>
+            <button class="social" type="button" data-copy="N1gh7Shadez#17250" data-name="Riot ID" style="--i:8">
+                <img src="/assets/images/Riot.png" alt="" width="44" height="44"><span>Riot ID</span><i
+                    class="fa-regular fa-copy social-copy" aria-hidden="true"></i>
+            </button>
+        </nav>
+
+        <footer class="foot lost-foot">
+            <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
+        </footer>
+
+        <a class="lost-home" href="/"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Back to profile</a>
+
+    </main>
+
+    <script type="module" src="/assets/javascripts/404/main.js"></script>
+    <dialog class="modal palette" id="palette" aria-label="Command palette">
+        <div class="palette-search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="paletteInput" type="text" placeholder="Type a command…" autocomplete="off" spellcheck="false"
+                aria-label="Search commands" role="combobox" aria-expanded="true" aria-controls="paletteList">
+            <kbd>esc</kbd>
+        </div>
+        <ul class="palette-list" id="paletteList" role="listbox"></ul>
+        <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> run</span></div>
+    </dialog>
+    <dialog class="modal" id="dialog" aria-labelledby="dialogTitle"></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 
 </html>

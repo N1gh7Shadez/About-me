@@ -1,46 +1,54 @@
 import { Client, GatewayIntentBits } from 'discord.js'
 
-const TOKEN = process.env.DISCORD_BOT_TOKEN
-const USER_ID = "658664592209215493"
+const USER_ID = '658664592209215493'
+const CACHE_MS = 60_000
+const LOGIN_TIMEOUT_MS = 12_000
 
-let cache = new Map()
-const CACHE_DURATION = 1 * 60 * 1000
+let cache = null
+let inflight = null
 
-function udecode(text) {
-    return typeof text === 'string' ? Buffer.from(text, 'utf-8').toString() : text
+const text = value => (typeof value === 'string' ? value : value ?? null)
+const withTimeout = async (promise, ms, message) => {
+    let timer
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), ms)
+    })
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Credentials', true)
-    res.setHeader('Access-Control-Allow-Origin', '*')
-    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT')
-    res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version')
-
-    if (req.method === 'OPTIONS') {
-        res.status(200).end()
-        return
+const readVoice = (guild, member) => {
+    const channel = member?.voice?.channel
+    if (!channel) return null
+    return {
+        guild: guild.name,
+        guild_id: guild.id,
+        channel: channel.name,
+        channel_id: channel.id,
+        members: [...channel.members.values()].map(entry => ({
+            name: entry.user.username,
+            display_name: entry.displayName,
+            avatar: entry.displayAvatarURL() || null
+        }))
     }
+}
 
-    if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
-
-    const cacheKey = `discord-user-${USER_ID}`
-    const cachedData = cache.get(cacheKey)
-
-    if (cachedData && Date.now() - cachedData.timestamp < CACHE_DURATION) {
-        console.log('Returning cached data')
-
-        const etag = `"${Buffer.from(JSON.stringify(cachedData.data)).toString('base64')}"`
-        res.setHeader('Cache-Control', `public, max-age=${Math.floor(CACHE_DURATION / 1000)}`)
-        res.setHeader('Expires', new Date(cachedData.timestamp + CACHE_DURATION).toUTCString())
-        res.setHeader('ETag', etag)
-
-        if (req.headers['if-none-match'] === etag) return res.status(304).end()
-        return res.status(200).json({
-            ...cachedData.data,
-            cached: true,
-            cache_age: Math.floor((Date.now() - cachedData.timestamp) / 1000)
-        })
+const readActivity = activity => ({
+    name: text(activity.name),
+    type: String(activity.type),
+    details: activity.details ?? null,
+    state: activity.state ?? null,
+    large_image: activity.assets?.largeImageURL() ?? null,
+    small_image: activity.assets?.smallImageURL() ?? null,
+    buttons: (activity.buttons ?? []).map(button => ({ label: button.label ?? null, url: button.url ?? null })),
+    timestamps: {
+        start: activity.timestamps?.start ? new Date(activity.timestamps.start).toISOString() : null,
+        end: activity.timestamps?.end ? new Date(activity.timestamps.end).toISOString() : null
     }
+})
+
+const fetchPresence = async () => {
+    const token = process.env.DISCORD_BOT_TOKEN
+    if (!token) throw new Error('DISCORD_BOT_TOKEN is not configured')
 
     const client = new Client({
         intents: [
@@ -52,120 +60,72 @@ export default async function handler(req, res) {
     })
 
     try {
-        await client.login(TOKEN)
-        await new Promise(resolve => client.once('ready', resolve))
+        const ready = new Promise(resolve => client.once('ready', resolve))
+        await withTimeout(client.login(token), LOGIN_TIMEOUT_MS, 'Discord login timed out')
+        await withTimeout(ready, LOGIN_TIMEOUT_MS, 'Discord ready timed out')
 
         let member = null
-        let vc_info = null
+        let voice = null
 
         for (const guild of client.guilds.cache.values()) {
-            try {
-                member = await guild.members.fetch(USER_ID).catch(() => null)
-
-                if (member && member.voice && member.voice.channel) {
-                    const vc = member.voice.channel
-                    const vcMembers = []
-
-                    for (const vcMember of vc.members.values()) {
-                        vcMembers.push({
-                            name: udecode(vcMember.user.username),
-                            display_name: udecode(vcMember.displayName),
-                            avatar: vcMember.displayAvatarURL() || "null"
-                        })
-                    }
-
-                    vc_info = {
-                        guild: udecode(guild.name),
-                        guild_id: guild.id,
-                        channel: udecode(vc.name),
-                        channel_id: vc.id,
-                        members: vcMembers
-                    }
-                    break
-                }
-            } catch (error) {
-                console.error(`Error fetching member from guild ${guild.name}:`, error)
-                continue
+            const found = await guild.members.fetch(USER_ID).catch(() => null)
+            if (!found) continue
+            member ??= found
+            voice = readVoice(guild, found)
+            if (voice) {
+                member = found
+                break
             }
         }
 
-        const activities_data = []
-        if (member && member.presence) {
-            for (const activity of member.presence.activities) {
-                let img_large = null
-                let img_small = null
-
-                if (activity.assets) {
-                    img_large = activity.assets.largeImageURL()
-                    img_small = activity.assets.smallImageURL()
-                }
-
-                let buttons = null
-                if (activity.buttons && activity.buttons.length > 0) {
-                    buttons = activity.buttons.map(button => ({
-                        label: button.label || "null",
-                        url: button.url || "null"
-                    }))
-                }
-
-                activities_data.push({
-                    name: udecode(activity.name),
-                    type: activity.type.toString(),
-                    details: activity.details || null,
-                    state: activity.state || null,
-                    large_image: img_large || "null",
-                    small_image: img_small || "null",
-                    buttons: buttons || "null",
-                    timestamps: {
-                        start: activity.timestamps?.start ? new Date(activity.timestamps.start).toISOString() : "null",
-                        end: activity.timestamps?.end ? new Date(activity.timestamps.end).toISOString() : "null"
-                    }
-                })
-            }
-        }
-
-        const data = {
+        return {
             user_id: USER_ID,
-            name: member ? udecode(member.user.globalName) : "n1gh7shadez", 
-            avatar: member && member.displayAvatarURL() ? member.displayAvatarURL() : "null",
-            status: member && member.presence ? member.presence.status : "null",
-            vc_channel: vc_info || "null",
-            activities: activities_data,
-            cached: false,
+            name: member?.user.globalName ?? member?.user.username ?? 'n1gh7shadez',
+            avatar: member?.displayAvatarURL() ?? null,
+            status: member?.presence?.status ?? 'offline',
+            vc_channel: voice,
+            activities: (member?.presence?.activities ?? []).map(readActivity),
             timestamp: new Date().toISOString()
         }
+    } finally { await client.destroy().catch(() => { }) }
+}
 
-        cache.set(cacheKey, {
-            data: data,
-            timestamp: Date.now()
+const refresh = () => {
+    inflight ??= fetchPresence()
+        .then(data => {
+            cache = { data, at: Date.now() }
+            return cache
         })
+        .finally(() => {
+            inflight = null
+        })
+    return inflight
+}
 
-        if (cache.size > 100) {
-            const oldestKey = cache.keys().next().value
-            cache.delete(oldestKey)
-        }
+export default async function handler(req, res) {
+    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Accept, Content-Type, If-None-Match')
 
-        await client.destroy()
+    if (req.method === 'OPTIONS') return res.status(204).end()
+    if (req.method !== 'GET') {
+        res.setHeader('Allow', 'GET, OPTIONS')
+        return res.status(405).json({ error: 'Method not allowed' })
+    }
 
-        const etag = `"${Buffer.from(JSON.stringify(data)).toString('base64')}"`
-        res.setHeader('Cache-Control', `public, max-age=${Math.floor(CACHE_DURATION / 1000)}`)
-        res.setHeader('Expires', new Date(Date.now() + CACHE_DURATION).toUTCString())
-        res.setHeader('ETag', etag)
+    const fresh = cache && Date.now() - cache.at < CACHE_MS
 
-        if (req.headers['if-none-match'] === etag) {
-            return res.status(304).end()
-        }
-
-        return res.status(200).json(data)
-
+    try {
+        const entry = fresh ? cache : await refresh()
+        const age = Math.floor((Date.now() - entry.at) / 1000)
+        res.setHeader('Cache-Control', `public, max-age=${Math.max(1, CACHE_MS / 1000 - age)}, stale-while-revalidate=60`)
+        return res.status(200).json({ ...entry.data, cached: fresh, cache_age: age })
     } catch (error) {
-        console.error('Error:', error)
-        try { await client.destroy() }
-        catch (destroyError) { console.error('Error destroying client:', destroyError) }
-
-        return res.status(500).json({
-            error: 'Failed to fetch Discord user data',
-            message: error.message
-        })
+        console.error('presence error:', error)
+        if (cache) {
+            res.setHeader('Cache-Control', 'no-store')
+            return res.status(200).json({ ...cache.data, cached: true, stale: true, cache_age: Math.floor((Date.now() - cache.at) / 1000) })
+        }
+        return res.status(500).json({ error: 'Failed to fetch Discord user data' })
     }
 }

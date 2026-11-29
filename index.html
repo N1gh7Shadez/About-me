@@ -3,128 +3,186 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#080b14">
     <title>@N1gh7Shadez | Profile</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700;900&family=Orbitron:wght@400;700;900&display=swap"
-        rel="stylesheet">
-
     <meta name="title" content="@N1gh7Shadez | Profile">
-    <meta name="description" content="Welcome to my profile. Click to connect via Facebook, Instagram and more!">
-    <link rel="icon" type="image/png" href="https://n1gh7shadez.aitji.xyz/assets/images/N1s.jpg">
+    <meta name="description"
+        content="Welcome to my profile. Connect via Discord, Facebook, Instagram and more, see what I'm playing live and listen to my favourite song.">
+    <link rel="canonical" href="https://n1gh7shadez.aitji.xyz/">
+    <link rel="icon" type="image/jpeg" href="/assets/images/N1s.jpg">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://n1gh7shadez.aitji.xyz">
+    <meta property="og:url" content="https://n1gh7shadez.aitji.xyz/">
     <meta property="og:title" content="@N1gh7Shadez | Profile">
     <meta property="og:description" content="Welcome to my profile. Click to connect via Facebook, Instagram and more!">
     <meta property="og:image" content="https://n1gh7shadez.aitji.xyz/assets/images/N1s.jpg">
-    <link rel="stylesheet" href="./assets/styles/client.css">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;800&family=Orbitron:wght@700;900&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/styles/main.css">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-97G69K0ZLC"></script>
     <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-
-        gtag('js', new Date());
-        gtag('config', 'G-97G69K0ZLC');
+        window.dataLayer = window.dataLayer || []
+        function gtag() { dataLayer.push(arguments) }
+        gtag('js', new Date())
+        gtag('config', 'G-97G69K0ZLC')
     </script>
 </head>
 
 <body>
-    <video class="video-background" autoplay muted loop playsinline preload="auto">
-        <source src="/assets/videos/wpp-mobile.mp4" type="video/mp4">
-        <source src="/assets/videos/wpp-ios.mp4" type="video/mp4">
-        <source src="/assets/videos/wpp.mp4" type="video/mp4">
-    </video>
-    <div class="overlay"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <video class="bg-video" id="bgVideo" muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true"
+        tabindex="-1"></video>
+    <div class="bg-overlay" aria-hidden="true"></div>
 
-    <div class="container">
-        <header class="header">
-            <div class="profile-section">
-                <div class="avatar">
-                    <div class="status-dot" id="statusDot"></div>
-                </div>
-                <div class="user-info">
-                    <h1>@N1gh7Shadez</h1>
-                    <div class="welcome-text">Welcome to my socials!<br>Hope you enjoy my fave songs!</div>
-                    <div class="vc-display" id="vcDisplay"></div>
-                </div>
+    <main class="shell" id="main">
+        <header class="card hero" data-tilt>
+            <div class="avatar" id="heroAvatar" data-status="offline">
+                <img src="/assets/images/N1s.jpg" alt="N1gh7Shadez" width="120" height="120" fetchpriority="high">
+                <span class="status-dot" id="statusDot" role="img" aria-label="Status unknown"></span>
             </div>
-            <div class="followers">
-                <span><i class="fa-solid fa-eye"></i></span>
-                <span id="followerCount">0</span>
+            <div class="hero-body">
+                <h1>@N1gh7Shadez</h1>
+                <p class="tagline">Welcome to my socials!<br>Hope you enjoy my fave songs!</p>
+                <div class="chips">
+                    <span class="chip chip-visits-inline" title="Profile visits"><i class="fa-solid fa-eye"></i>
+                        <span data-visit-count>0</span></span>
+                    <span class="chip chip-vc" id="vcChip" hidden></span>
+                </div>
             </div>
         </header>
-        <hr class="hidden-pc">
-        <div class="games-grid-wrapper">
-            <div class="games-grid" id="gamesGrid"></div>
-        </div>
-        <div class="discord-rpc" id="discordRPC"></div>
 
-        <div class="spotify-section">
-            <div class="spotify-content">
-                <div class="audio-header">
-                    <div class="album-cover">
-                        <img src="./assets/images/favmusic.jpg" alt="Album Cover" class="album-art">
-                    </div>
-                    <div class="track-info">
-                        <h3 class="track-title">Earrings</h3>
-                        <p class="track-artist">Malcolm Todd</p>
-                    </div>
+        <nav class="socials" aria-label="Social links" id="socials">
+            <a class="social" href="https://discord.com/users/658664592209215493" target="_blank"
+                rel="noopener noreferrer" data-name="Discord" style="--i:0">
+                <img src="/assets/images/Discord.png" alt="" width="44" height="44"><span>Discord</span>
+            </a>
+            <a class="social" href="https://www.facebook.com/N1gh7Shadez" target="_blank" rel="noopener noreferrer"
+                data-name="Facebook" style="--i:1">
+                <img src="/assets/images/Facebook.png" alt="" width="44" height="44"><span>Facebook</span>
+            </a>
+            <a class="social" href="https://www.instagram.com/n1gh7shadez?igsh=MTFnNzZjbWc2dm5zMA==" target="_blank"
+                rel="noopener noreferrer" data-name="Instagram" style="--i:2">
+                <img src="/assets/images/Instagram.png" alt="" width="44" height="44"><span>Instagram</span>
+            </a>
+            <a class="social" href="https://www.youtube.com/@n1ghtshadez?sub_confirmation=1" target="_blank"
+                rel="noopener noreferrer" data-name="YouTube" style="--i:3">
+                <img src="/assets/images/Youtube.png" alt="" width="44" height="44"><span>YouTube</span>
+            </a>
+            <a class="social" href="https://www.twitch.tv/n1gh7shadez" target="_blank" rel="noopener noreferrer"
+                data-name="Twitch" style="--i:4">
+                <img src="/assets/images/Twitch.png" alt="" width="44" height="44"><span>Twitch</span>
+            </a>
+            <a class="social" href="https://open.spotify.com/user/ibpz1xtf2pj9a7anrvnft1ygl" target="_blank"
+                rel="noopener noreferrer" data-name="Spotify" style="--i:5">
+                <img src="/assets/images/Spotify.png" alt="" width="44" height="44"><span>Spotify</span>
+            </a>
+            <a class="social" href="https://ezdn.app/n1gh7shadez" target="_blank" rel="noopener noreferrer"
+                data-name="EasyDonate" style="--i:6">
+                <img src="/assets/images/EasyDonate.png" alt="" width="44" height="44"><span>Donate</span>
+            </a>
+            <a class="social" href="https://www.roblox.com/users/1207490727/profile" target="_blank"
+                rel="noopener noreferrer" data-name="Roblox" style="--i:7">
+                <img src="/assets/images/Roblox.png" alt="" width="44" height="44"><span>Roblox</span>
+            </a>
+            <button class="social" type="button" data-copy="N1gh7Shadez#17250" data-name="Riot ID" style="--i:8">
+                <img src="/assets/images/Riot.png" alt="" width="44" height="44"><span>Riot ID</span><i
+                    class="fa-regular fa-copy social-copy" aria-hidden="true"></i>
+            </button>
+        </nav>
+
+        <section class="card presence" id="presence" data-tilt aria-live="polite" aria-label="Discord activity">
+            <div class="presence-head">
+                <div class="skeleton skeleton-avatar"></div>
+                <div class="skeleton-lines">
+                    <div class="skeleton skeleton-line" style="width:180px"></div>
+                    <div class="skeleton skeleton-line" style="width:120px"></div>
                 </div>
+            </div>
+        </section>
 
-                <div class="audio-controls">
-                    <button class="play-button" id="playButton">
-                        <i class="fas fa-play"></i>
+        <section class="card player" id="player" data-tilt aria-label="Music player">
+            <div class="player-top">
+                <div class="cover">
+                    <img src="/assets/images/favmusic.jpg" alt="Album cover" width="64" height="64">
+                </div>
+                <div class="track">
+                    <p class="track-label">
+                        <span class="eq" aria-hidden="true">
+                            <i></i><i></i><i></i>
+                        </span>Favourite song
+                    </p>
+                    <h2 class="track-title">Earrings</h2>
+                    <p class="track-artist">Malcolm Todd</p>
+                </div>
+            </div>
+
+            <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0"
+                aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00">
+                <canvas id="waveCanvas"></canvas>
+            </div>
+            <div class="times"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
+
+            <div class="controls">
+                <div class="volume">
+                    <button class="icon-btn" id="volumeButton" type="button" aria-label="Mute music">
+                        <i class="fa-solid fa-volume-high" id="volumeIcon"></i>
                     </button>
-                    <div class="audio-info">
-                        <div class="waveform-container" id="waveform"></div>
-                        <div class="progress-bar" id="progressBar">
-                            <div class="progress-fill" id="audioProgress"></div>
-                        </div>
-                        <div class="time-stamps">
-                            <span id="currentTime">0:00</span>
-                            <span id="totalTime">2:32</span>
-                        </div>
-                        <div class="volume-controls">
-                            <button class="volume-button" id="volumeButton" type="button" aria-label="Mute music">
-                                <i class="fas fa-volume-high" id="volumeIcon" aria-hidden="true"></i>
-                            </button>
-                            <input class="volume-slider" id="volumeSlider" type="range" min="0" max="100" step="1"
-                                value="5" aria-label="Music volume">
-                            <output class="volume-value" id="volumeValue" for="volumeSlider">5%</output>
-                        </div>
-                    </div>
+                    <input id="volumeSlider" type="range" min="0" max="100" step="1" value="10" aria-label="Volume">
+                    <output id="volumeValue" for="volumeSlider">10%</output>
+                </div>
+                <div class="transport">
+                    <button class="icon-btn" id="backBtn" type="button" aria-label="Back 10 seconds">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <button class="play-btn" id="playButton" type="button" aria-label="Play">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                    <button class="icon-btn" id="fwdBtn" type="button" aria-label="Forward 10 seconds">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                    <button class="icon-btn" id="loopBtn" type="button" aria-pressed="false" aria-label="Repeat">
+                        <i class="fa-solid fa-repeat"></i>
+                    </button>
                 </div>
             </div>
-        </div>
 
-        <audio id="favAudio" preload="auto">
-            <source src="./assets/audios/favmusic.mp3" id="fav-source" type="audio/mpeg">
-        </audio>
-    </div>
+            <audio id="favAudio" preload="metadata" src="/assets/audios/favmusic.mp3"></audio>
+        </section>
 
-    <div class="modal-overlay" id="vcModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div class="modal-title">Voice Channel</div>
-                <button class="modal-close" id="modalClose">&times;</button>
+        <footer class="foot">
+            <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
+            <div class="foot-actions">
             </div>
-            <div class="guild-info" id="guildInfo"></div>
-            <div class="member-list" id="memberList"></div>
+        </footer>
+    </main>
+
+    <dialog class="modal" id="dialog" aria-labelledby="dialogTitle"></dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="Command palette">
+        <div class="palette-search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="paletteInput" type="text" placeholder="Type a command…" autocomplete="off" spellcheck="false"
+                aria-label="Search commands" role="combobox" aria-expanded="true" aria-controls="paletteList">
+            <kbd>esc</kbd>
         </div>
+        <ul class="palette-list" id="paletteList" role="listbox"></ul>
+        <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> run</span></div>
+    </dialog>
+
+    <div class="visit-fab" title="Profile visits" aria-label="Profile visits">
+        <i class="fa-solid fa-eye" aria-hidden="true"></i><span data-visit-count>0</span>
     </div>
 
-    <script src="./assets/javascripts/ui.js"></script>
-    <script src="./assets/javascripts/dashboard-core.js"></script>
-    <script src="./assets/javascripts/dashboard-audio.js"></script>
-    <script src="./assets/javascripts/dashboard-rpc.js"></script>
-    <script src="./assets/javascripts/games-scroll.js"></script>
-    <script src="./assets/javascripts/client.js"></script>
-    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+    <script type="module" src="/assets/javascripts/main.js"></script>
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "055326b106614f0bbe1fe8790214bdb3"}'></script>
 </body>
 

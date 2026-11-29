@@ -1,9 +1,10 @@
 {
-  "name": "mon",
+  "name": "n1gh7shadez-profile",
   "version": "1.0.0",
-  "description": "mon",
+  "description": "N1gh7Shadez's profile",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vercel dev",
+    "start": "vercel dev"
   },
   "author": "mon",
   "type": "module",
