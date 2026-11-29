@@ -1,112 +1,66 @@
-/**
- * show bottom toast
- * @param {string} msg 
- */
-const showToast = (msg) => {
-    const t = document.createElement('div')
-    t.className = 'toast'
-    t.textContent = msg
-    document.body.appendChild(t)
-    requestAnimationFrame(() => t.classList.add('show'))
-    setTimeout(() => {
-        t.classList.remove('show')
-        setTimeout(() => t.remove(), 300)
-    }, 2000)
+import { $, el, icon } from './dom.js'
+let toastTimer = 0
+
+export const toast = message => {
+    const node = $('#toast')
+    node.textContent = message
+    node.classList.add('show')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => node.classList.remove('show'), 2200)
 }
 
-/**
- * copy textarea modal
- * @param {string} text 
- */
-const showModal = (text) => {
-    const overlay = document.createElement('div')
-    overlay.className = 'modal-overlay show'
-    const box = document.createElement('div')
-    box.className = 'modal-content'
+const dialog = () => $('#dialog')
 
-    const header = document.createElement('div')
-    header.className = 'modal-header'
-    const title = document.createElement('div')
-    title.className = 'modal-title'
-    title.textContent = 'Copy Manually'
-    const close = document.createElement('button')
-    close.className = 'modal-close'
-    close.innerHTML = '&times;'
-    close.onclick = () => overlay.remove()
-    header.append(title, close)
-
-    const ta = document.createElement('textarea')
-    ta.className = 'modal-textarea'
-    ta.value = text
-
-    const btn = document.createElement('button')
-    btn.className = 'modal-btn'
-    btn.textContent = 'Close'
-    btn.onclick = () => overlay.remove()
-
-    box.append(header, ta, btn)
-    overlay.appendChild(box)
-    document.body.appendChild(overlay)
-    ta.select()
+export const closeDialog = () => {
+    if (dialog().open) dialog().close()
 }
 
-/** @parm {number} n */
-function formatInt(n = 0) {
-    n = Number(n) || 0
-    if (n < 1e3) return /**/n
-    if (n < 1e4) return /**/(n / 1e3).toFixed(1) + 'K'   // 1.2K
-    if (n < 1e5) return /* */Math.floor(n / 1e3) + 'K'   // 12K
-    if (n < 1e6) return /* */Math.floor(n / 1e3) + 'K'   // 123K
-    if (n < 1e7) return /**/(n / 1e6).toFixed(1) + 'M'   // 1.2M
-    if (n < 1e8) return /* */Math.floor(n / 1e6) + 'M'   // 12M
-    return Math.floor(n / 1e6) + 'M'                     // 123M+
+export const openDialog = ({ title, content, actions = [] }) => {
+    const node = dialog()
+    const heading = el('h2', { class: 'modal-title', id: 'dialogTitle' }, title)
+    const close = el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: closeDialog }, icon('fa-solid fa-xmark'))
+    const body = el('div', { class: 'modal-body' }, content)
+    const footer = actions.length
+        ? el('div', { class: 'modal-actions' }, actions.map(({ label, primary, onClick }) =>
+            el('button', {
+                class: primary ? 'btn btn-primary' : 'btn',
+                type: 'button',
+                onclick: () => {
+                    closeDialog()
+                    onClick?.()
+                }
+            }, label)))
+        : null
+
+    node.replaceChildren(el('div', { class: 'modal-head' }, heading, close), body, ...(footer ? [footer] : []))
+    if (!node.open) node.showModal()
+    return node
 }
 
-/**
- * show confrim modal
- * @param {string} msg @param {Function} onYes
- */
-const showConfirm = (msg, onYes) => {
-    const overlay = document.createElement('div')
-    overlay.className = 'modal-overlay show'
-
-    const box = document.createElement('div')
-    box.className = 'modal-content'
-
-    const header = document.createElement('div')
-    header.className = 'modal-header'
-    const title = document.createElement('div')
-    title.className = 'modal-title'
-    title.textContent = 'Confirm Leave?'
-    const close = document.createElement('button')
-    close.className = 'modal-close'
-    close.innerHTML = '&times;'
-    close.onclick = () => overlay.remove()
-    header.append(title, close)
-
-    const body = document.createElement('div')
-    body.className = 'modal-body'
-    body.textContent = msg
-
-    const btns = document.createElement('div')
-    btns.className = 'modal-buttons'
-
-    const yes = document.createElement('button')
-    yes.className = 'modal-btn'
-    yes.textContent = 'Continue'
-    yes.onclick = () => {
-        overlay.remove()
-        onYes()
+export const copyText = async text => {
+    try {
+        await navigator.clipboard.writeText(text)
+        toast('Copied to clipboard')
+        return true
+    } catch {
+        const area = el('textarea', { class: 'modal-area', readOnly: true, value: text })
+        openDialog({
+            title: 'Copy manually',
+            content: area,
+            actions: [{ label: 'Done', primary: true }]
+        })
+        area.select()
+        return false
     }
-
-    const no = document.createElement('button')
-    no.className = 'modal-btn cancel'
-    no.textContent = 'Cancel'
-    no.onclick = () => overlay.remove()
-
-    btns.append(no, yes)
-    box.append(header, body, btns)
-    overlay.appendChild(box)
-    document.body.appendChild(overlay)
 }
 
+export const bindDialogDismiss = () => {
+    for (const node of document.querySelectorAll('dialog.modal')) {
+        node.addEventListener('click', event => {
+            if (event.target !== node) return
+            const { left, right, top, bottom } = node.getBoundingClientRect()
+            const inside = event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom
+            if (!inside) node.close()
+        })
+    }
+}

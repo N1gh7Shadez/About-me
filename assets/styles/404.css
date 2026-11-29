@@ -1,0 +1,359 @@
+.lost {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+}
+
+.lost-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: radial-gradient(640px 420px at 50% 42%, rgba(var(--accent-rgb), 0.16), transparent 70%);
+}
+
+.lost-ghost {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(7rem, 42vw, 26rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(var(--accent-rgb), 0.22);
+    transform: translate(var(--px, 0), var(--py, 0));
+    transition: transform 0.4s var(--ease);
+    user-select: none;
+}
+
+.lost-wrap {
+    width: 100%;
+    max-width: 460px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lost-card {
+    min-width: 0;
+    padding: 20px;
+    animation: rise 0.7s var(--ease) backwards;
+}
+
+.lost-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.lost-cover {
+    position: relative;
+    flex: 0 0 auto;
+    width: 68px;
+    height: 68px;
+    border-radius: 14px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--bg-solid);
+    border: 1px solid var(--line-strong);
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: var(--accent);
+}
+
+.lost-cover.animate::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(var(--accent-rgb), 0.18) 0 2px, transparent 2px 7px);
+    animation: lost-static 0.1s steps(1) infinite;
+}
+
+.lost-cover span {
+    position: relative;
+}
+
+@keyframes lost-static {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    25% {
+        transform: translate(-6px, 4px);
+    }
+
+    50% {
+        transform: translate(5px, -3px);
+    }
+
+    75% {
+        transform: translate(-3px, -5px);
+    }
+
+    100% {
+        transform: translate(4px, 3px);
+    }
+}
+
+.lost-track {
+    min-width: 0;
+    flex: 1;
+}
+
+.lost-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.lost-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10px;
+}
+
+.lost-eq i {
+    width: 3px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.lost-eq.live i {
+    animation: lost-eq 0.5s ease-in-out infinite alternate;
+}
+
+.lost-eq.live i:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.lost-eq.live i:nth-child(3) {
+    animation-delay: 0.24s;
+}
+
+@keyframes lost-eq {
+    to {
+        height: 10px;
+    }
+}
+
+.lost-title {
+    margin-top: 2px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font);
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: normal;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.lost-artist {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--muted);
+    font-size: 0.84rem;
+}
+
+.lost-wave {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 56px;
+    margin-top: 18px;
+}
+
+.lost-times {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--faint);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.lost-parts {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.lost-parts i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--faint);
+    opacity: 0.45;
+    transition: background 0.2s ease, opacity 0.2s ease, transform 0.2s var(--ease);
+}
+
+.lost-parts i.on {
+    background: var(--accent);
+    opacity: 1;
+    transform: scale(1.5);
+}
+
+.lost-controls {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.lost-volume {
+    margin-top: 10px;
+    padding: 0 4px;
+}
+
+.lost-play {
+    flex: 0 0 auto;
+    min-width: 54px;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    color: #14060c;
+    background: var(--accent);
+    transition: transform 0.2s var(--ease), filter 0.2s ease;
+}
+
+.lost-play:hover {
+    filter: brightness(1.1);
+}
+
+.lost-play:active {
+    transform: scale(0.93);
+}
+
+.lost-play .fa-play {
+    margin-left: 3px;
+}
+
+.lost-home {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: rgba(var(--accent-rgb), 0.16);
+    font-weight: 800;
+    font-size: 0.9rem;
+    transition: background 0.2s ease, transform 0.2s var(--ease);
+}
+
+.lost-home:hover {
+    background: rgba(var(--accent-rgb), 0.32);
+}
+
+.lost-home:active {
+    transform: scale(0.96);
+}
+
+@media (max-width: 420px) {
+    .lost {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .lost-wrap {
+        gap: 12px;
+    }
+
+    .lost-card {
+        padding: 14px;
+    }
+
+    .lost-top {
+        gap: 11px;
+    }
+
+    .lost-wave {
+        height: 48px;
+        margin-top: 14px;
+    }
+
+
+    .lost-cover {
+        width: 54px;
+        height: 54px;
+        font-size: 1.4rem;
+    }
+
+    .lost-title {
+        font-size: 1rem;
+    }
+}
+
+@media (max-height: 520px) {
+    .lost {
+        align-content: start;
+    }
+
+    .lost-wrap {
+        gap: 8px;
+    }
+
+    .lost-card {
+        padding: 12px;
+    }
+
+    .lost-wave {
+        height: 36px;
+        margin-top: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .lost-cover::before,
+    .lost-eq.live i {
+        animation: none;
+    }
+
+    .lost-ghost {
+        transition: none;
+    }
+}
+
+.lost-socials {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.lost-foot {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
