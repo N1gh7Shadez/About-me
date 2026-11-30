@@ -183,8 +183,6 @@ export class Presence {
                 fill.style.width = `${(position / total) * 100}%`
             } else {
                 left.textContent = `Playing for ${formatShort(elapsed)}`
-                right.className = 'live'
-                right.textContent = '● Live'
             }
         }
     }
