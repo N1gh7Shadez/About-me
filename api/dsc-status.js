@@ -16,6 +16,24 @@ const withTimeout = async (promise, ms, message) => {
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
+const waitReady = client => new Promise(resolve => {
+    let done = false
+    const finish = () => { if (!done) { done = true; resolve() } }
+    client.once('clientReady', finish)
+    client.once('ready', finish)
+})
+
+const findMember = async guild => {
+    try {
+        const result = await guild.members.fetch({ user: USER_ID, withPresences: true, force: true, time: 5_000 })
+        const member = result instanceof Map ? result.get(USER_ID) : result
+        if (member) return member
+    } catch (error) {
+        console.warn(`presence fetch failed in ${guild.id}:`, error.message)
+    }
+    return guild.members.fetch(USER_ID).catch(() => null)
+}
+
 const readVoice = (guild, member) => {
     const channel = member?.voice?.channel
     if (!channel) return null
@@ -60,22 +78,19 @@ const fetchPresence = async () => {
     })
 
     try {
-        const ready = new Promise(resolve => client.once('ready', resolve))
+        const ready = waitReady(client)
         await withTimeout(client.login(token), LOGIN_TIMEOUT_MS, 'Discord login timed out')
         await withTimeout(ready, LOGIN_TIMEOUT_MS, 'Discord ready timed out')
 
         let member = null
         let voice = null
 
-        for (const guild of client.guilds.cache.values()) {
-            const found = await guild.members.fetch(USER_ID).catch(() => null)
+        const guilds = [...client.guilds.cache.values()]
+        const results = await Promise.all(guilds.map(async guild => ({ guild, found: await findMember(guild) })))
+        for (const { guild, found } of results) {
             if (!found) continue
-            member ??= found
-            voice = readVoice(guild, found)
-            if (voice) {
-                member = found
-                break
-            }
+            if (!member || (!member.presence && found.presence)) member = found
+            voice ??= readVoice(guild, found)
         }
 
         return {
